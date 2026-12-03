@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة الإدارة — منصتي</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%234f46e5'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='white' font-family='sans-serif'>م</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#4f46e5; --primary-2:#0ea5e9;
+    --grad:linear-gradient(135deg,#4f46e5 0%,#0ea5e9 100%);
+    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f8fafc; --card:#ffffff;
+    --radius:16px; --shadow:0 6px 24px rgba(15,23,42,.08); --danger:#dc2626;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Cairo',Tahoma,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;min-height:100vh}
+  ::selection{background:rgba(79,70,229,.25)}
+
+  header{background:#0f172a;color:#fff}
+  .header-in{max-width:1050px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800}
+  .brand .logo{width:36px;height:36px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center}
+  .header-in a{color:#cbd5e1;text-decoration:none;font-size:14px;font-weight:600}
+  .header-in a:hover{color:#fff}
+  button.logout{background:none;border:1px solid #334155;color:#cbd5e1;font-family:inherit;font-size:13px;font-weight:700;padding:7px 16px;border-radius:999px;cursor:pointer;transition:.2s}
+  button.logout:hover{border-color:var(--danger);color:#fca5a5}
+
+  main{max-width:1050px;margin:0 auto;padding:30px 20px 60px}
+
+  /* بوابة الدخول */
+  .gate{max-width:420px;margin:60px auto 0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:36px 32px;text-align:center}
+  .gate .icon{font-size:44px;margin-bottom:10px}
+  .gate h2{font-size:20px;font-weight:800;margin-bottom:6px}
+  .gate p{color:var(--muted);font-size:14px;margin-bottom:22px}
+  .gate input{width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:15px;margin-bottom:14px;outline:none;transition:.2s}
+  .gate input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+  .error-msg{color:var(--danger);font-size:13px;font-weight:700;margin-bottom:10px;display:none}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--grad);color:#fff;border:none;font-family:inherit;font-size:15px;font-weight:800;padding:12px 26px;border-radius:12px;cursor:pointer;transition:.2s;box-shadow:0 4px 14px rgba(79,70,229,.35)}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+  .btn.full{width:100%}
+  .btn.danger{background:#fff;color:var(--danger);border:1px solid #fecaca;box-shadow:none;font-size:13px;padding:7px 14px}
+  .btn.danger:hover{background:#fef2f2}
+
+  /* اللوحة */
+  .layout{display:grid;grid-template-columns:400px 1fr;gap:26px;align-items:start}
+  @media (max-width:900px){.layout{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+  .panel h2{font-size:17px;font-weight:800;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+
+  .field{margin-bottom:15px}
+  .field label{display:block;font-size:13px;font-weight:800;margin-bottom:6px;color:#334155}
+  .field input[type=text],.field select,.field textarea{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:14px;outline:none;background:#fff;transition:.2s}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+  .field textarea{min-height:110px;resize:vertical}
+  .field .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:480px){.row2{grid-template-columns:1fr}}
+
+  .file-drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:.2s;color:var(--muted);font-size:13px;font-weight:600}
+  .file-drop:hover,.file-drop.drag{border-color:var(--primary);background:#eef2ff}
+  .preview{margin-top:12px;position:relative;display:none}
+  .preview img{width:100%;max-height:220px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+  .preview .remove{position:absolute;top:8px;inset-inline-start:8px;background:rgba(15,23,42,.7);color:#fff;border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:14px}
+
+  .items{display:flex;flex-direction:column;gap:12px}
+  .item{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+  .item img{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#eef2f7;flex-shrink:0}
+  .item .noimg{width:56px;height:56px;border-radius:10px;background:#eef2f7;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+  .item .info{flex:1;min-width:0}
+  .item .info h4{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .info span{font-size:12px;color:var(--muted)}
+  .item .tag{font-size:11px;font-weight:800;padding:2px 10px;border-radius:999px;color:#fff}
+  .item .tag.post{background:#4f46e5}
+  .item .tag.product{background:#d97706}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:12px 24px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:99;display:flex;gap:8px;align-items:center;animation:fadeUp .3s ease-out}
+  .toast.ok::before{content:'✅'}
+  .toast.err::before{content:'⚠️'}
+  @keyframes fadeUp{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-in">
+    <div class="brand"><div class="logo">⚙️</div> لوحة الإدارة — منصتي</div>
+    <div style="display:flex;gap:14px;align-items:center">
+      <a href="/">عرض الموقع ↗</a>
+      <button class="logout" id="logoutBtn" style="display:none">خروج</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- بوابة كلمة المرور -->
+  <div class="gate" id="gate">
+    <div class="icon">🔒</div>
+    <h2>تسجيل دخول المدير</h2>
+    <p>أدخل كلمة المرور للوصول إلى لوحة رفع المنشورات والمنتجات</p>
+    <div class="error-msg" id="loginError">كلمة المرور غير صحيحة</div>
+    <input type="password" id="password" placeholder="كلمة المرور" autocomplete="current-password">
+    <button class="btn full" id="loginBtn">دخول</button>
+  </div>
+
+  <!-- اللوحة -->
+  <div class="layout hidden" id="dashboard">
+    <div class="panel">
+      <h2>➕ إضافة جديد</h2>
+      <form id="postForm">
+        <div class="field">
+          <label>النوع</label>
+          <select id="type">
+            <option value="post">📝 منشور</option>
+            <option value="product">🛍️ منتج</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>العنوان *</label>
+          <input type="text" id="title" maxlength="150" placeholder="عنوان المنشور أو المنتج">
+        </div>
+        <div class="field">
+          <label>النص</label>
+          <textarea id="body" maxlength="5000" placeholder="اكتب المحتوى هنا…"></textarea>
+        </div>
+        <div class="field">
+          <label>السعر (اختياري)</label>
+          <input type="text" id="price" maxlength="60" placeholder="مثال: 1500 ريال">
+        </div>
+        <div class="field">
+          <label>الصورة (اختيارية)</label>
+          <div class="file-drop" id="drop">
+            📷 اسحب صورة هنا أو اضغط للاختيار<br>
+            <small style="font-weight:400">jpg / png / webp / gif — حتى 8 ميغابايت (يتم ضغطها تلقائياً)</small>
+          </div>
+          <input type="file" id="image" accept="image/*" hidden>
+          <div class="preview" id="preview">
+            <img id="previewImg" alt="معاينة الصورة">
+            <button type="button" class="remove" id="removeImg">✕</button>
+          </div>
+        </div>
+        <button class="btn full" id="submitBtn" type="submit">نشر الآن</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>📋 المنشورات والمنتجات <span id="count" style="font-size:13px;color:var(--muted);font-weight:600"></span></h2>
+      <div class="items" id="items"><p style="color:var(--muted);font-size:14px">جارٍ التحميل…</p></div>
+    </div>
+  </div>
+</main>
+
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toast(msg, ok){
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div');
+  t.className = 'toast ' + (ok ? 'ok' : 'err');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'حدث خطأ غير متوقع');
+  return data;
+}
+
+// ---------- تسجيل الدخول ----------
+const gate = document.getElementById('gate');
+const dash = document.getElementById('dashboard');
+const loginBtn = document.getElementById('loginBtn');
+const passwordInput = document.getElementById('password');
+const loginError = document.getElementById('loginError');
+
+async function checkSession(){
+  try{
+    const d = await api('/api/session');
+    setAuthed(d.authed);
+  }catch{ setAuthed(false); }
+}
+
+function setAuthed(ok){
+  gate.classList.toggle('hidden', ok);
+  dash.classList.toggle('hidden', !ok);
+  document.getElementById('logoutBtn').style.display = ok ? '' : 'none';
+  if (ok) loadItems();
+}
+
+async function login(){
+  loginError.style.display = 'none';
+  loginBtn.disabled = true; loginBtn.textContent = 'جارٍ التحقق…';
+  try{
+    await api('/api/login', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({password: passwordInput.value}),
+    });
+    passwordInput.value = '';
+    setAuthed(true);
+    toast('تم تسجيل الدخول بنجاح', true);
+  }catch(e){
+    loginError.style.display = 'block';
+  }
+  loginBtn.disabled = false; loginBtn.textContent = 'دخول';
+}
+loginBtn.onclick = login;
+passwordInput.addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+
+document.getElementById('logoutBtn').onclick = async () => {
+  await api('/api/logout', {method:'POST'}).catch(()=>{});
+  setAuthed(false);
+  toast('تم تسجيل الخروج', true);
+};
+
+// ---------- اختيار الصورة وضغطها ----------
+const drop = document.getElementById('drop');
+const imageInput = document.getElementById('image');
+const preview = document.getElementById('preview');
+const previewImg = document.getElementById('previewImg');
+let selectedFile = null;
+
+drop.onclick = () => imageInput.click();
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('drag'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('drag'));
+drop.addEventListener('drop', e => {
+  e.preventDefault(); drop.classList.remove('drag');
+  if (e.dataTransfer.files[0]) pickImage(e.dataTransfer.files[0]);
+});
+imageInput.onchange = () => { if (imageInput.files[0]) pickImage(imageInput.files[0]); };
+document.getElementById('removeImg').onclick = () => { selectedFile = null; preview.style.display='none'; drop.style.display=''; imageInput.value=''; };
+
+function pickImage(file){
+  if (!file.type.startsWith('image/')) return toast('الملف المختار ليس صورة', false);
+  if (file.size > 12 * 1024 * 1024) return toast('حجم الصورة كبير جداً (الحد 12 ميغابايت)', false);
+  selectedFile = file;
+  previewImg.src = URL.createObjectURL(file);
+  preview.style.display = 'block';
+  drop.style.display = 'none';
+}
+
+// تحويل الصورة لـ base64 مع تصغير تلقائي للحجم
+async function prepareImage(file){
+  // GIF و SVG تُرفع كما هي (الحفاظ على الحركة/الشفافية)
+  if (file.type === 'image/gif' && file.size <= 4*1024*1024) return raw64(file);
+  if (file.type === 'image/svg+xml' && file.size <= 2*1024*1024) return raw64(file);
+
+  const bitmap = await createImageBitmap(file);
+  const MAX = 1600;
+  const scale = Math.min(1, MAX / Math.max(bitmap.width, bitmap.height));
+  const w = Math.round(bitmap.width * scale), h = Math.round(bitmap.height * scale);
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff'; // خلفية بيضاء للصور الشفافة
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(bitmap, 0, 0, w, h);
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+  return {ext: 'jpg', data: dataUrl.split(',')[1]};
+}
+
+function raw64(file){
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => {
+      const ext = file.type === 'image/gif' ? 'gif' : 'svg';
+      resolve({ext, data: r.result.split(',')[1]});
+    };
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+// ---------- نشر جديد ----------
+const form = document.getElementById('postForm');
+const submitBtn = document.getElementById('submitBtn');
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const title = document.getElementById('title').value.trim();
+  if (!title) return toast('العنوان مطلوب', false);
+  submitBtn.disabled = true;
+  submitBtn.textContent = selectedFile ? 'جارٍ رفع الصورة والنشر…' : 'جارٍ النشر…';
+  try{
+    const payload = {
+      type: document.getElementById('type').value,
+      title,
+      body: document.getElementById('body').value.trim(),
+      price: document.getElementById('price').value.trim(),
+    };
+    if (selectedFile) payload.image = await prepareImage(selectedFile);
+    await api('/api/posts', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload),
+    });
+    toast('تم النشر بنجاح', true);
+    form.reset();
+    selectedFile = null;
+    preview.style.display = 'none';
+    drop.style.display = '';
+    loadItems();
+  }catch(err){
+    toast(err.message, false);
+  }
+  submitBtn.disabled = false;
+  submitBtn.textContent = 'نشر الآن';
+});
+
+// ---------- قائمة العناصر ----------
+const itemsEl = document.getElementById('items');
+
+async function loadItems(){
+  try{
+    const d = await api('/api/posts');
+    const posts = d.posts || [];
+    document.getElementById('count').textContent = `(${posts.length})`;
+    if (!posts.length){
+      itemsEl.innerHTML = '<p style="color:var(--muted);font-size:14px">لا يوجد شيء بعد — أضف أول منشور من النموذج الجانبي.</p>';
+      return;
+    }
+    itemsEl.innerHTML = posts.map(p => `
+      <div class="item">
+        ${p.image ? `<img src="${esc(p.image)}" alt="">` : `<div class="noimg">${p.type==='product'?'🛍️':'📝'}</div>`}
+        <div class="info">
+          <h4>${esc(p.title)}</h4>
+          <span class="tag ${p.type}">${p.type==='product'?'منتج':'منشور'}</span>
+          ${p.price ? ` <span> • ${esc(p.price)}</span>` : ''}
+        </div>
+        <button class="btn danger" data-del="${p.id}" data-title="${esc(p.title)}">حذف</button>
+      </div>`).join('');
+    itemsEl.querySelectorAll('[data-del]').forEach(btn => btn.onclick = () => del(btn.dataset.del, btn.dataset.title));
+  }catch(e){
+    itemsEl.innerHTML = '<p style="color:var(--danger);font-size:14px">تعذر تحميل القائمة</p>';
+  }
+}
+
+async function del(id, title){
+  if (!confirm(`هل تريد حذف «${title}» نهائياً؟`)) return;
+  try{
+    await api('/api/posts/' + id, {method:'DELETE'});
+    toast('تم الحذف', true);
+    loadItems();
+  }catch(e){
+    toast(e.message, false);
+  }
+}
+
+checkSession();
+</script>
+</body>
+</html>
